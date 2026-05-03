@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SOP Decision Support</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Refund And Return Engine</p>
+          <h1>SOP Decision Support</h1>
+          <p class="subtitle">
+            FTC and NFTC decision support with workbook-backed rules, live scoring, and CSR-ready
+            outputs.
+          </p>
+        </div>
+        <nav class="topnav" aria-label="Page actions">
+          <button type="button" class="ghost-link current">Summary</button>
+          <button type="button" class="ghost-link" id="support-toggle">Support</button>
+          <button type="button" class="ghost-link" id="reset-all">Reset</button>
+        </nav>
+      </header>
+
+      <section class="support-panel hidden" id="support-panel" aria-live="polite">
+        <h2>How This Tool Works</h2>
+        <p>
+          Enter Orders Delivered first. OD up to 3 uses FTC score logic. OD 4 or more uses the
+          NFTC bucket path. Final action and flow are matched directly from the SOP workbook.
+        </p>
+      </section>
+
+      <section class="dashboard">
+        <section class="panel input-panel" aria-labelledby="case-context-title">
+          <div class="section-head">
+            <p class="section-kicker">Section 01</p>
+            <h2 id="case-context-title">Case Inputs</h2>
+          </div>
+
+          <form id="decision-form" novalidate>
+            <div class="card field-card od-card">
+              <label class="field-label" for="od">Orders Delivered (OD)</label>
+              <div class="od-row">
+                <input id="od" name="od" type="number" min="1" step="1" inputmode="numeric" />
+                <span class="mode-badge" id="mode-badge">Select OD</span>
+              </div>
+              <p class="helper-text">OD decides whether the case follows FTC or NFTC logic.</p>
+              <p class="error-text" id="od-error"></p>
+            </div>
+
+            <div class="card field-card hidden" id="ftc-fields">
+              <h3>FTC Inputs</h3>
+              <div class="field-grid">
+                <div class="field-block">
+                  <label class="field-label" for="ftc-threshold">Return Value &gt;1000</label>
+                  <select id="ftc-threshold" name="ftc-threshold">
+                    <option value="">Select</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+
+                <div class="field-block field-span">
+                  <label class="field-label" for="ftc-reason">DTO Return Reason</label>
+                  <select id="ftc-reason" name="ftc-reason">
+                    <option value="">Select a reason</option>
+                  </select>
+                </div>
+
+                <div class="field-block">
+                  <label class="field-label" for="ftc-order-value">Total Order Value</label>
+                  <input
+                    id="ftc-order-value"
+                    name="ftc-order-value"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                  />
+                </div>
+
+                <div class="field-block">
+                  <label class="field-label" for="ftc-refund-value">Total Refund Value</label>
+                  <input
+                    id="ftc-refund-value"
+                    name="ftc-refund-value"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                  />
+                </div>
+
+                <div class="field-block">
+                  <label class="field-label" for="ftc-refunded-orders">Total Orders Refunded</label>
+                  <input
+                    id="ftc-refunded-orders"
+                    name="ftc-refunded-orders"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                  />
+                </div>
+
+                <div class="field-block">
+                  <label class="field-label" for="ftc-generic-value">Total Generic Value</label>
+                  <input
+                    id="ftc-generic-value"
+                    name="ftc-generic-value"
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                  />
+                </div>
+
+                <div class="field-block">
+                  <label class="field-label" for="ftc-chronic">Chronic Flag</label>
+                  <select id="ftc-chronic" name="ftc-chronic">
+                    <option value="">Select</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+
+                <div class="field-block">
+                  <label class="field-label" for="ftc-breached">Delivery Breached From PDD</label>
+                  <select id="ftc-breached" name="ftc-breached">
+                    <option value="">Select</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+              </div>
+              <div class="validation-box" id="ftc-validation"></div>
+            </div>
+
+            <div class="card field-card hidden" id="nftc-fields">
+              <h3>NFTC Inputs</h3>
+              <div class="field-grid">
+                <div class="field-block">
+                  <label class="field-label" for="nftc-threshold">Return Value &gt;2000</label>
+                  <select id="nftc-threshold" name="nftc-threshold">
+                    <option value="">Select</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+
+                <div class="field-block field-span">
+                  <label class="field-label" for="nftc-reason">DTO Return Reason</label>
+                  <select id="nftc-reason" name="nftc-reason">
+                    <option value="">Select a reason</option>
+                  </select>
+                </div>
+
+                <div class="field-block">
+                  <label class="field-label" for="nftc-rating">Cx Rating</label>
+                  <select id="nftc-rating" name="nftc-rating">
+                    <option value="">Select</option>
+                    <option value="Low">Low (0-2.5)</option>
+                    <option value="Medium">Medium (2.6-2.9)</option>
+                    <option value="High">High (3+)</option>
+                  </select>
+                </div>
+
+                <div class="field-block">
+                  <label class="field-label" for="nftc-fraud">Fraud Score</label>
+                  <select id="nftc-fraud" name="nftc-fraud">
+                    <option value="">Select</option>
+                    <option value="Low">Low (0-10%)</option>
+                    <option value="Medium">Medium (11-29%)</option>
+                    <option value="High">High (30%+)</option>
+                  </select>
+                </div>
+
+                <div class="field-block">
+                  <label class="field-label" for="nftc-breached">Delivery Breached From PDD</label>
+                  <select id="nftc-breached" name="nftc-breached">
+                    <option value="">Select</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+              </div>
+              <div class="validation-box" id="nftc-validation"></div>
+            </div>
+
+            <button type="submit" class="primary-button">Calculate Decision</button>
+          </form>
+        </section>
+
+        <section class="panel analysis-panel" aria-labelledby="analysis-title">
+          <div class="section-head">
+            <p class="section-kicker">Section 02</p>
+            <h2 id="analysis-title">Analysis Result</h2>
+          </div>
+
+          <div class="matrix card hidden" id="ftc-matrix">
+            <div class="matrix-head">
+              <h3>Real-time Calculation Matrix</h3>
+              <p>FTC score visibility for agents and reviewers.</p>
+            </div>
+            <div class="metric-grid">
+              <article class="metric-card">
+                <p>AOV</p>
+                <strong id="metric-aov">0</strong>
+              </article>
+              <article class="metric-card">
+                <p>ARV</p>
+                <strong id="metric-arv">0</strong>
+              </article>
+              <article class="metric-card">
+                <p>AOV Score</p>
+                <strong id="metric-aov-score">0</strong>
+              </article>
+              <article class="metric-card">
+                <p>ARV Score</p>
+                <strong id="metric-arv-score">0</strong>
+              </article>
+              <article class="metric-card">
+                <p>Generic Score</p>
+                <strong id="metric-generic-score">0</strong>
+              </article>
+              <article class="metric-card">
+                <p>Chronic Score</p>
+                <strong id="metric-chronic-score">0</strong>
+              </article>
+              <article class="metric-card metric-card-accent">
+                <p>FTC Total</p>
+                <strong id="metric-total-score">0</strong>
+              </article>
+              <article class="metric-card">
+                <p>Cx Score</p>
+                <strong id="metric-cx-score">-</strong>
+              </article>
+            </div>
+          </div>
+
+          <div class="card hidden" id="nftc-summary">
+            <div class="matrix-head">
+              <h3>NFTC Mapping Summary</h3>
+              <p>Visible selection labels and internal SOP buckets.</p>
+            </div>
+            <div class="summary-list">
+              <div>
+                <span>Selected Rating</span>
+                <strong id="nftc-selected-rating">-</strong>
+              </div>
+              <div>
+                <span>Mapped Rating Bucket</span>
+                <strong id="nftc-mapped-rating">-</strong>
+              </div>
+              <div>
+                <span>Selected Fraud Score</span>
+                <strong id="nftc-selected-fraud">-</strong>
+              </div>
+              <div>
+                <span>Mapped Fraud Bucket</span>
+                <strong id="nftc-mapped-fraud">-</strong>
+              </div>
+              <div>
+                <span>Breached PDD</span>
+                <strong id="nftc-breached-status">-</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="card status-card" id="analysis-status">
+            <p class="status-kicker">Status</p>
+            <h3 id="status-title">Waiting for valid inputs</h3>
+            <p id="status-copy">
+              Enter Orders Delivered first, then complete the branch-specific fields to calculate the
+              SOP result.
+            </p>
+          </div>
+        </section>
+
+        <section class="panel output-panel" aria-labelledby="output-title">
+          <div class="section-head">
+            <p class="section-kicker">Section 03</p>
+            <h2 id="output-title">Primary Output</h2>
+          </div>
+
+          <article class="action-card">
+            <p class="card-label">Recommended Action</p>
+            <h3 id="action-output">Awaiting calculation</h3>
+            <div class="pill-row">
+              <span class="pill" id="pill-mode">SOP Mode</span>
+              <span class="pill" id="pill-match">Rule Match Pending</span>
+            </div>
+          </article>
+
+          <article class="card output-card">
+            <div class="output-head">
+              <div>
+                <p class="card-label">Flow of Events</p>
+                <h3>Execution Steps For CSR</h3>
+              </div>
+              <span class="support-pill" id="rule-key">No rule selected</span>
+            </div>
+            <div class="flow-content" id="flow-output">
+              The workbook-backed flow will appear here after a valid calculation.
+            </div>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
